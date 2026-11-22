@@ -197,6 +197,8 @@ Semua dokumen level proyek ada di folder `docs/`:
 
 Dirilis di bawah [MIT License](LICENSE).
 
+Copyright (c) 2026 Fadhil Faith Al Abrisam Dewanto.
+
 ## Kredit
 
 Dibuat oleh **fadhilfaith48** — [github.com/fadhilfaith48/dineflow-pos](https://github.com/fadhilfaith48/dineflow-pos).
