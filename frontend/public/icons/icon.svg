@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" fill="none">
+  <!--
+    Ikon aplikasi DineFlow POS.
+    Warna hanya token DESIGN.md: accent-primary #2563EB + text-on-accent #FFFFFF.
+    Tanpa gradient/shadow (aturan desain proyek).
+  -->
+  <rect width="512" height="512" rx="112" fill="#2563EB"/>
+
+  <!-- Piring -->
+  <circle cx="256" cy="256" r="132" fill="#FFFFFF"/>
+  <circle cx="256" cy="256" r="96" fill="#2563EB"/>
+
+  <!-- Garpu -->
+  <g fill="#FFFFFF">
+    <rect x="206" y="203" width="9" height="36" rx="4.5"/>
+    <rect x="227" y="203" width="9" height="36" rx="4.5"/>
+    <rect x="248" y="203" width="9" height="36" rx="4.5"/>
+    <rect x="222" y="231" width="24" height="16" rx="6"/>
+    <rect x="228" y="241" width="13" height="74" rx="6.5"/>
+
+    <!-- Sendok -->
+    <ellipse cx="295" cy="226" rx="23" ry="31"/>
+    <rect x="287" y="250" width="13" height="65" rx="6.5"/>
+  </g>
+</svg>
