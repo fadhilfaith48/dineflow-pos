@@ -14,7 +14,9 @@ import { SpicePills } from '@/components/SpicePills'
 import { OrderTracking } from '@/components/OrderTracking'
 import { displayPhoto } from '@/lib/menuPhoto'
 
-type View = 'menu' | 'cart' | 'payment' | 'tracking'
+const RESTO_3D_URL = 'https://3-d-resto-dine-flow.vercel.app/'
+
+type View = 'choose' | 'menu' | 'cart' | 'payment' | 'tracking'
 type PayMethod = 'choose' | 'qris' | 'kasir'
 
 export function MenuPage() {
@@ -32,7 +34,7 @@ export function MenuPage() {
   const [tableNumber, setTableNumber] = useState('')
   const [tableChecked, setTableChecked] = useState(false)
   const [tableNotFound, setTableNotFound] = useState(false)
-  const [view, setView] = useState<View>('menu')
+  const [view, setView] = useState<View>('choose')
   const [trackedOrder, setTrackedOrder] = useState<Order | null>(null)
   const [orderNumber, setOrderNumber] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -238,6 +240,76 @@ export function MenuPage() {
           Pindai ulang QR code di meja untuk membuka menu pesanan.
         </p>
       </div>
+    )
+  }
+
+  if (view === 'choose') {
+    return (
+      <main className="mx-auto flex min-h-dvh w-full max-w-md flex-col bg-bg-secondary">
+        <header className="border-b border-border-subtle bg-bg-surface px-5 py-4">
+          <div className="flex items-center gap-2">
+            <img src="/favicon.png" alt="Logo DineFlow" className="h-10 w-auto object-contain" />
+            <div className="font-num text-heading font-bold tracking-tighter text-text-primary">
+              DineFlow<span className="text-accent-primary">Restoran</span>
+            </div>
+          </div>
+          <p className="mt-1 text-caption text-text-secondary">
+            Scan &amp; pesan sendiri · Meja {tableNumber || table}
+          </p>
+        </header>
+
+        <section className="flex flex-1 flex-col justify-center gap-4 px-5 py-8">
+          <div className="text-center">
+            <h1 className="text-heading font-semibold text-text-primary">Pilih Cara Memesan</h1>
+            <p className="mt-1 text-body text-text-secondary">
+              Pesan langsung lewat menu cepat, atau jelajahi pengalaman restoran 3D.
+            </p>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setView('menu')}
+            className="flex w-full items-center gap-4 rounded-xl bg-accent-primary p-4 text-left text-text-on-accent shadow-card transition-colors hover:bg-accent-primary-hover"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-bg-primary/15">
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2" />
+                <rect x="9" y="3" width="6" height="4" rx="1" />
+                <path d="M9 12h6M9 16h4" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-subheading font-semibold">Pesan Langsung</span>
+              <span className="mt-0.5 block text-caption opacity-90">
+                Lihat daftar menu &amp; langsung masukkan ke keranjang
+              </span>
+            </span>
+            <span className="text-heading leading-none opacity-80">›</span>
+          </button>
+
+          <a
+            href={RESTO_3D_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex w-full items-center gap-4 rounded-xl border border-border-subtle bg-bg-surface p-4 text-left text-text-primary shadow-card transition-colors hover:border-accent-primary hover:bg-accent-tint"
+          >
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-lg bg-accent-tint text-accent-primary">
+              <svg className="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                <polyline points="3.27 6.96 12 12.01 20.73 6.96" />
+                <line x1="12" y1="22.08" x2="12" y2="12" />
+              </svg>
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block text-subheading font-semibold">Buka Web 3D</span>
+              <span className="mt-0.5 block text-caption text-text-secondary">
+                Tampilan restoran interaktif 3D di tab baru
+              </span>
+            </span>
+            <span className="text-heading leading-none text-text-secondary">↗</span>
+          </a>
+        </section>
+      </main>
     )
   }
 

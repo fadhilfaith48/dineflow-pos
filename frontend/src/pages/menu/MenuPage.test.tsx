@@ -93,6 +93,9 @@ async function renderWithCartOpen() {
     </MemoryRouter>,
   )
 
+  // Layar pilihan awal: masuk ke menu langsung dulu.
+  await user.click(await screen.findByRole('button', { name: /Pesan Langsung/ }))
+
   // Item pertama dirender sebagai FeaturedCard, sisanya sebagai kartu daftar.
   await user.click(await screen.findByRole('button', { name: 'Tambah ke Pesanan' }))
 
@@ -239,6 +242,7 @@ describe('MenuPage saat pemuatan data gagal', () => {
     })
     vi.spyOn(api, 'getMenuItems').mockRejectedValue(new Error('Jaringan bermasalah'))
 
+    const user = userEvent.setup()
     render(
       <MemoryRouter initialEntries={['/menu/token-meja-3']}>
         <Routes>
@@ -247,7 +251,25 @@ describe('MenuPage saat pemuatan data gagal', () => {
       </MemoryRouter>,
     )
 
+    await user.click(await screen.findByRole('button', { name: /Pesan Langsung/ }))
     expect(await screen.findByText('Gagal memuat menu.')).toBeInTheDocument()
+  })
+
+  it('menampilkan pilihan Pesan Langsung dan tautan Web 3D di awal', async () => {
+    stubBasics()
+
+    render(
+      <MemoryRouter initialEntries={['/menu/token-meja-3']}>
+        <Routes>
+          <Route path="/menu/:table" element={<MenuPage />} />
+        </Routes>
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByRole('button', { name: /Pesan Langsung/ })).toBeInTheDocument()
+    const link3d = screen.getByRole('link', { name: /Buka Web 3D/ })
+    expect(link3d).toHaveAttribute('href', 'https://3-d-resto-dine-flow.vercel.app/')
+    expect(link3d).toHaveAttribute('target', '_blank')
   })
 
   it('tetap menampilkan "Meja tidak ditemukan" untuk QR meja yang invalid', async () => {
