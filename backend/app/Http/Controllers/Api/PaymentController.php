@@ -35,8 +35,11 @@ class PaymentController extends Controller
 
         DB::transaction(function () use ($validated, $order, $request) {
             $order = Order::lockForUpdate()->findOrFail($order->id);
+            $existing = $order->payment()->lockForUpdate()->first();
 
-            if ($order->payment()->exists()) {
+            // Tolak hanya jika sudah benar-benar lunas. Payment pending
+            // (mis. QRIS belum dibayar) boleh dioverride menjadi tunai.
+            if ($existing && $existing->status === 'paid') {
                 abort(409, 'Pesanan sudah dibayar');
             }
 
@@ -58,10 +61,11 @@ class PaymentController extends Controller
             $cashReceived = $validated['cashReceived'] ?? null;
             $subtotal = $this->subtotalOf($order->total);
 
-            Payment::create([
-                'order_id' => $order->id,
+            $payload = [
+                'reference' => null,
                 'method' => $validated['method'],
                 'status' => 'paid',
+                'gateway' => null,
                 'paid_via' => $validated['method'],
                 'amount' => $order->total,
                 'subtotal' => $subtotal,
@@ -71,7 +75,16 @@ class PaymentController extends Controller
                 'change' => $cashReceived !== null ? $cashReceived - $order->total : null,
                 'paid_by' => $request->user()?->id,
                 'paid_at' => now(),
-            ]);
+            ];
+
+            // Satu order hanya boleh punya 1 baris payment (unique order_id).
+            // Jika ada payment pending/failed/expired/cancelled (mis. QRIS belum
+            // dibayar), override baris itu menjadi tunai lunas — jangan create baru.
+            if ($existing) {
+                $existing->fill($payload)->save();
+            } else {
+                Payment::create(['order_id' => $order->id] + $payload);
+            }
 
             $this->moveToKitchen($order);
         });
@@ -114,8 +127,12 @@ class PaymentController extends Controller
         // Cek cepat di luar transaksi supaya order yang jelas tidak valid
         // (sudah dibayar / bukan status menunggu) langsung ditolak tanpa
         // sempat memanggil gateway sama sekali.
-        if ($order->payment()->exists()) {
+        $existingPayment = $order->payment()->first();
+        if ($existingPayment?->status === 'paid') {
             abort(409, 'Pesanan sudah dibayar');
+        }
+        if ($existingPayment?->status === 'pending') {
+            abort(409, 'Pesanan sudah memiliki pembayaran yang menunggu konfirmasi.');
         }
 
         if ($order->status !== 'menunggu') {
@@ -140,9 +157,13 @@ class PaymentController extends Controller
                 // lalu mendapati pembayaran sudah ada (409) — bukan membuat
                 // payment ganda.
                 $order = Order::lockForUpdate()->findOrFail($order->id);
+                $existing = $order->payment()->lockForUpdate()->first();
 
-                if ($order->payment()->exists()) {
+                if ($existing && $existing->status === 'paid') {
                     abort(409, 'Pesanan sudah dibayar');
+                }
+                if ($existing && $existing->status === 'pending') {
+                    abort(409, 'Pesanan sudah memiliki pembayaran yang menunggu konfirmasi.');
                 }
 
                 if ($order->status !== 'menunggu') {
@@ -153,8 +174,7 @@ class PaymentController extends Controller
                 // selama menunggu respons gateway tadi).
                 $this->assertItemsAvailable($order->loadMissing('items'));
 
-                $payment = Payment::create([
-                    'order_id' => $order->id,
+                $payload = [
                     'reference' => $info['reference'],
                     'method' => 'qris',
                     'status' => 'pending',
@@ -164,7 +184,20 @@ class PaymentController extends Controller
                     'subtotal' => $subtotal,
                     'ppn_amount' => $order->total - $subtotal,
                     'total' => $order->total,
-                ]);
+                    'cash_received' => null,
+                    'change' => null,
+                    'paid_by' => null,
+                    'paid_at' => null,
+                ];
+
+                // Satu order hanya boleh punya 1 baris payment (unique order_id).
+                // Reuse row existing (failed/expired/cancelled) untuk retry checkout.
+                if ($existing) {
+                    $existing->fill($payload)->save();
+                    $payment = $existing;
+                } else {
+                    $payment = Payment::create(['order_id' => $order->id] + $payload);
+                }
 
                 return response()->json([
                     'reference' => $info['reference'],
