@@ -85,6 +85,7 @@ export function MenuPage() {
 
   useEffect(() => {
     if (!table) return
+    setView('choose')
     setTableChecked(false)
     setTableNotFound(false)
     api
